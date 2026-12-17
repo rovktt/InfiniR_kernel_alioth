@@ -33,6 +33,8 @@ jobs:
           sed -i 's|#include <linux/static_call.h>|#include <linux/jump_label.h>|g' drivers/kernelsu/kernel_includes.h
           find drivers/kernelsu/ -name "kpm.c" -exec sed -i 's|access_ok(|access_ok(VERIFY_WRITE, |g' {} +
           grep -q "asm/insn.h" arch/arm64/kernel/module-plts.c || sed -i '1i #include <asm/insn.h>' arch/arm64/kernel/module-plts.c
+          # 修复 core.c:337 引用已移除函数 mmc_card_doing_bkops 导致的 vmlinux 链接报错
+          sed -i 's|mmc_card_doing_bkops(card)|0|g' drivers/mmc/core/core.c
           test -f "drivers/kernelsu/Kconfig" || exit 1
 
       - name: Compile kernel
